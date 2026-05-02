@@ -1,0 +1,123 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>ageLANServer</Name>
+  <Repository>ghcr.io/indyone/agelanserver:latest</Repository>
+  <Registry></Registry>
+  <!-- host networking is required so UDP LAN broadcasts/multicast reach the host NIC -->
+  <Network>host</Network>
+  <MyIP/>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/luskaner/ageLANServer/issues</Support>
+  <Project>https://github.com/luskaner/ageLANServer</Project>
+  <Overview>
+    LAN server emulator for Age of Empires: DE (AoE1), Age of Empires II: DE (AoE2),
+    Age of Empires III: DE (AoE3), Age of Empires IV (AoE4), and Age of Mythology: Retold (AoM).
+    Each container instance serves one game. To support multiple titles simultaneously, run one
+    container per game — but switch from host networking to an ipvlan network so each container
+    gets its own LAN IP and can independently bind port 443 and the UDP discovery port.
+    SSL certificates are generated automatically on the first start and reused on subsequent runs.
+  </Overview>
+  <Description>
+    [b]ageLANServer[/b] is a LAN server emulator for the Age of Empires Definitive Edition titles,
+    allowing you to play multiplayer over your local network without an internet connection or Xbox Live.&#xA;&#xA;
+    [b]Supported games:[/b]&#xA;
+    [LIST]
+    [*] Age of Empires: Definitive Edition (age1)
+    [*] Age of Empires II: Definitive Edition (age2)
+    [*] Age of Empires III: Definitive Edition (age3)
+    [*] Age of Empires IV: Anniversary Edition (age4) — requires a battle server
+    [*] Age of Mythology: Retold (athens) — requires a battle server
+    [/LIST]&#xA;
+    [b]Each container runs one game.[/b] To serve multiple titles at the same time, run one container
+    per game. With host networking only one container can use port 443 — for multi-game setups create
+    an [b]ipvlan L2[/b] custom network (Settings &gt; Docker &gt; Docker custom networks) and give each
+    container its own LAN IP.&#xA;&#xA;
+    [b]First-run setup:[/b]&#xA;
+    [LIST]
+    [*] SSL certificates are generated automatically on the first start and reused on every restart.
+    [*] A fully commented [b]config.toml.example[/b] is placed in the config folder on first run —
+        rename it to [b]config.toml[/b] to activate custom settings.
+    [/LIST]
+  </Description>
+  <Category>GameServers:</Category>
+  <WebUI/>
+  <TemplateURL>https://raw.githubusercontent.com/indyone/unraid-templates/main/ageLANServer.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/indyone/unraid-templates/main/ageLANServer/icon.png</Icon>
+  <Banner>https://raw.githubusercontent.com/indyone/unraid-templates/main/ageLANServer/banner.png</Banner>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DateInstalled/>
+  <DonateText/>
+  <DonateLink/>
+  <Version>1.0.0</Version>
+  <Requires>
+    Port 443 must be free on the host IP used by this container.
+    For a single game: host networking is the simplest option (port 443 must be free on the Unraid host).
+    For multiple games: create an ipvlan L2 custom network (Settings &gt; Docker &gt; Docker custom networks)
+    and assign each container a unique LAN IP — this avoids the port 443 and UDP 31978 conflicts that
+    occur when multiple containers share the same host network stack. ipvlan is preferred over macvlan
+    as it does not require promiscuous mode on the host NIC.
+  </Requires>
+
+  <!-- Persistent certificate storage — generated once, reused on every restart -->
+  <Config
+    Name="Certificates Path"
+    Target="/app/resources/certificates"
+    Default="/mnt/user/appdata/ageLANServer/certificates"
+    Mode="rw"
+    Description="Persistent storage for SSL certificates. Created automatically on first run; keep this mounted so certificates survive container restarts."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false"
+  >/mnt/user/appdata/ageLANServer/certificates</Config>
+
+  <!-- Optional custom config.toml override -->
+  <Config
+    Name="Config Path"
+    Target="/app/resources/config"
+    Default="/mnt/user/appdata/ageLANServer/config"
+    Mode="rw"
+    Description="On first run a fully commented config.toml.example is placed here automatically. Rename it to config.toml and edit it to override server defaults (authentication, announce settings, per-game hosts, battle servers, etc.)."
+    Type="Path"
+    Display="always"
+    Required="false"
+    Mask="false"
+  >/mnt/user/appdata/ageLANServer/config</Config>
+
+  <!-- Log output -->
+  <Config
+    Name="Logs Path"
+    Target="/app/logs"
+    Default="/mnt/user/appdata/ageLANServer/logs"
+    Mode="rw"
+    Description="Server log files. Pass --log to the server (via PostArgs) to enable detailed file logging."
+    Type="Path"
+    Display="always"
+    Required="true"
+    Mask="false"
+  >/mnt/user/appdata/ageLANServer/logs</Config>
+
+  <!--
+    Game to enable — one value per container instance.
+    age1   = Age of Empires: DE
+    age2   = Age of Empires II: DE
+    age3   = Age of Empires III: DE
+    age4   = Age of Empires IV (requires a battle server in config.toml)
+    athens = Age of Mythology: Retold (requires a battle server in config.toml)
+    To serve multiple games, add another container instance with a different value.
+  -->
+  <Config
+    Name="Game"
+    Target="GAMES"
+    Default="age2"
+    Description="The game this container will serve. Valid values: age1, age2, age3, age4, athens. Note: age4 and athens require a battle server configured in config.toml. Add another container instance to serve additional games."
+    Type="Variable"
+    Display="always"
+    Required="true"
+    Mask="false"
+  >age2</Config>
+
+</Container>
