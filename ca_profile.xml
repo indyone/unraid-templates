@@ -1,0 +1,16 @@
+<CommunityApplications>
+  <Profile>
+    Unraid Community Applications templates maintained by indyone.
+
+    **Apps**
+
+    - **ageLANServer**: LAN server emulator for the Age of Empires Definitive Edition titles (AoE: DE, AoE II: DE, AoE III: DE, AoE IV and AoM: Retold). It lets you play multiplayer over your local network without an internet connection. Each container serves one game; run one container per game.
+
+    **Support**
+
+    I support anything to do with the Unraid setup: these templates, the Docker image, volumes, networking and installation on Unraid. Report those at https://github.com/indyone/unraid-templates/issues.
+
+    The server software itself (game behaviour, launcher, bugs, feature requests) is developed and supported by its original author. Report those at https://github.com/luskaner/ageLANServer/issues.
+  </Profile>
+  <WebPage>https://github.com/indyone/unraid-templates</WebPage>
+</CommunityApplications>

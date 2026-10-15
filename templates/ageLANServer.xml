@@ -2,13 +2,13 @@
 <Container version="2">
   <Name>ageLANServer</Name>
   <Repository>ghcr.io/indyone/agelanserver:latest</Repository>
-  <Registry></Registry>
+  <Registry>https://ghcr.io</Registry>
   <!-- host networking is required so UDP LAN broadcasts/multicast reach the host NIC -->
   <Network>host</Network>
   <MyIP/>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/luskaner/ageLANServer/issues</Support>
+  <Support>https://github.com/indyone/unraid-templates/issues</Support>
   <Project>https://github.com/luskaner/ageLANServer</Project>
   <Overview>
     LAN server emulator for Age of Empires: DE (AoE1), Age of Empires II: DE (AoE2),
@@ -38,13 +38,15 @@
     [*] SSL certificates are generated automatically on the first start and reused on every restart.
     [*] A fully commented [b]config.toml.example[/b] is placed in the config folder on first run —
         rename it to [b]config.toml[/b] to activate custom settings.
-    [/LIST]
+    [/LIST]&#xA;
+    [b]Support:[/b] I support anything to do with the Unraid setup (this template, the Docker image,
+    volumes and networking) — use the support link above. The server software itself is developed and
+    supported by its original author: https://github.com/luskaner/ageLANServer/issues
   </Description>
   <Category>GameServers:</Category>
   <WebUI/>
-  <TemplateURL>https://raw.githubusercontent.com/indyone/unraid-templates/main/ageLANServer.xml</TemplateURL>
+  <TemplateURL>https://raw.githubusercontent.com/indyone/unraid-templates/main/templates/ageLANServer.xml</TemplateURL>
   <Icon>https://raw.githubusercontent.com/indyone/unraid-templates/main/ageLANServer/icon.png</Icon>
-  <Banner>https://raw.githubusercontent.com/indyone/unraid-templates/main/ageLANServer/banner.png</Banner>
   <ExtraParams>--restart=unless-stopped</ExtraParams>
   <PostArgs/>
   <CPUset/>
@@ -67,7 +69,7 @@
     Target="/app/resources/certificates"
     Default="/mnt/user/appdata/ageLANServer/certificates"
     Mode="rw"
-    Description="Persistent storage for SSL certificates. Created automatically on first run; keep this mounted so certificates survive container restarts."
+    Description="Persistent storage for the server's SSL certificate pair (cert.pem and key.pem). Generated automatically on first run; keep this mounted so the certificates survive restarts and clients keep trusting the server."
     Type="Path"
     Display="always"
     Required="true"
@@ -80,7 +82,7 @@
     Target="/app/resources/config"
     Default="/mnt/user/appdata/ageLANServer/config"
     Mode="rw"
-    Description="On first run a fully commented config.toml.example is placed here automatically. Rename it to config.toml and edit it to override server defaults (authentication, announce settings, per-game hosts, battle servers, etc.)."
+    Description="Server configuration. On first run the per-game folders (do not delete them) and a fully commented config.toml.example are placed here. Rename the example to config.toml and edit it to change authentication, announce settings, battle servers, etc. Restart the container after editing."
     Type="Path"
     Display="always"
     Required="false"
@@ -93,10 +95,10 @@
     Target="/app/logs"
     Default="/mnt/user/appdata/ageLANServer/logs"
     Mode="rw"
-    Description="Server log files. Pass --log to the server (via PostArgs) to enable detailed file logging."
+    Description="Server log files. Detailed file logging is off by default; add --log to Post Arguments (Advanced View) to enable it."
     Type="Path"
     Display="always"
-    Required="true"
+    Required="false"
     Mask="false"
   >/mnt/user/appdata/ageLANServer/logs</Config>
 
@@ -113,7 +115,7 @@
     Name="Game"
     Target="GAMES"
     Default="age2"
-    Description="The game this container will serve. Valid values: age1, age2, age3, age4, athens. Note: age4 and athens require a battle server configured in config.toml. Add another container instance to serve additional games."
+    Description="The single game this container serves: age1 (AoE: DE), age2 (AoE II: DE), age3 (AoE III: DE), age4 (AoE IV) or athens (AoM: Retold). age4 and athens will not start without a battle server configured in config.toml. To serve another game, run a second container with its own IP (ipvlan network) and its own appdata folders."
     Type="Variable"
     Display="always"
     Required="true"
