@@ -5,6 +5,7 @@
     **Apps**
 
     - **ageLANServer**: LAN server emulator for the Age of Empires Definitive Edition titles (AoE: DE, AoE II: DE, AoE III: DE, AoE IV and AoM: Retold). It lets you play multiplayer over your local network without an internet connection. Each container serves one game; run one container per game.
+    - **ageLANServer-BattleServer**: the same server with the game's BattleServer included (you provide `BattleServer.exe`). Needed for Age of Empires IV and Age of Mythology: Retold, or for a server-side BattleServer. It includes Wine, so the download is about 1.3 GB.
 
     **Support**
 
